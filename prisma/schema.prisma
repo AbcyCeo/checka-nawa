@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Ingredient {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  unit      String
+  packSize  Float
+  packCost  Float
+  createdAt DateTime  @default(now())
+  recipes   Recipe[]
+}
+
+model Product {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  price     Float     // selling price (we’ll add later)
+  createdAt DateTime  @default(now())
+  recipes   Recipe[]
+}
+
+model Recipe {
+  id           Int        @id @default(autoincrement())
+  productId    Int
+  ingredientId Int
+  quantity     Float      // grams per pizza
+  product      Product    @relation(fields: [productId], references: [id])
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+}
